@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
-    <link rel="icon" type="image/png" href="/assets/logo_yayasan.png">
+    <link rel="icon" type="image/png" href="{{ asset('assets/logo_yayasan.png') }}">
 
     <title>@yield('title', 'PPDB - Penerimaan Peserta Didik Baru')</title>
 
