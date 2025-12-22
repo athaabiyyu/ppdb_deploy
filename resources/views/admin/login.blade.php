@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <title>Login Admin</title>
 
-    <link rel="icon" type="image/png" href="/assets/logo_yayasan.png">
+    <link rel="icon" type="image/png" href="{{ asset('assets/logo_yayasan.png') }}">
 
     <style>
         @keyframes float {
