@@ -1,19 +1,16 @@
 @extends('layouts.app_admin')
 
-@section('title', 'Edit Profile Admin')
+@section('title', "Edit Profile Admin | Yayasan Mamba'ul Ma'arif")
 
 @section('content')
 <div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-12 px-4 sm:px-6">
     <div class="max-w-2xl mx-auto">
         
         {{-- Header Section --}}
-        <div class="mb-10 text-center sm:text-left">
-            <div class="flex items-center justify-center sm:justify-start gap-3 mb-3">
-                <div class="h-10 w-1 bg-gradient-to-b from-[#31694E] to-[#4a9b6f] rounded-full"></div>
-                <h1 class="text-3xl sm:text-4xl font-bold text-[#31694E]">Edit Profile Admin</h1>
-            </div>
-            <p class="text-gray-600 text-sm sm:text-base ml-0 sm:ml-4">Kelola informasi akun dan keamanan Anda</p>
-        </div>
+        @include('components.header-admin', [
+            'title' => 'Edit Profile Admin',
+            'description' => 'Kelola informasi akun dan keamanan anda'
+        ])
 
         {{-- Success Alert --}}
         @if(session('success'))
@@ -31,16 +28,21 @@
         <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
             
             {{-- Card Header with Gradient --}}
-            <div class="bg-gradient-to-r from-[#31694E] to-[#4a9b6f] p-6 sm:p-8">
-                <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
-                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <div class="bg-[#31694E] p-4 xs:p-5 sm:p-8">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0 shadow-inner">
+                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
                         </svg>
                     </div>
-                    <div>
-                        <h3 class="text-xl sm:text-2xl font-bold text-white">{{ $admin->username }}</h3>
-                        <p class="text-white/80 text-sm">Administrator</p>
+            
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-lg xs:text-xl sm:text-2xl font-bold text-white truncate leading-tight" title="{{ $admin->username }}">
+                            {{ $admin->username }}
+                        </h3>
+                        <p class="text-white/80 text-[10px] xs:text-xs sm:text-sm font-medium uppercase tracking-wider mt-0.5">
+                            Administrator
+                        </p>
                     </div>
                 </div>
             </div>

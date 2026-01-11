@@ -1,6 +1,6 @@
 @extends('layouts.app_user')
 
-@section('title', 'Pengumuman')
+@section('title', "Pengumuman | Yayasan Mamba'ul Ma'arif")
 
 @push('styles')
     <style>
@@ -154,8 +154,8 @@
                                     </p>
 
                                     <!-- Footer Section -->
-                                    <div class="flex justify-between items-center pt-6 border-t border-gray-200">
-                                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Baca
+                                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-0 pt-6 border-t border-gray-200">
+                                         <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider hidden md:block">Baca
                                             informasi lengkap</span>
                                         <div
                                             class="read-more-btn inline-flex items-center gap-2 bg-gradient-to-r from-[#31694E] to-[#2a5840] hover:from-[#2a5840] hover:to-[#1f4230] text-white font-bold px-6 py-2 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg transform hover:translate-x-1">

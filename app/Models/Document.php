@@ -16,14 +16,12 @@ class Document extends Model
               'ktp_ayah',
               'ktp_ibu',
               'surat_aktif',
-              'transkrip_semester', // JSON field
               'prestasi',
               'kip_pkh',
               'foto_anak'
        ];
 
        protected $casts = [
-              'transkrip_semester' => 'array', // Auto convert JSON to array
        ];
 
        public function student()

@@ -12,51 +12,39 @@ use App\Http\Controllers\AdminAuthController;
 | PUBLIC ROUTES
 |--------------------------------------------------------------------------
 */
-
 Route::get('/', [PPDBController::class, 'index'])->name('home');
 
-// Jenjang & Lembaga
+Route::get('/cek-storage', function () {
+    $targetFolder = base_path('storage/app/public');
+    $linkFolder = $_SERVER['DOCUMENT_ROOT'] . '/storage';
+    symlink($targetFolder, $linkFolder);
+    return 'Symlink berhasil dibuat!';
+});
+
 Route::get('/daftar/{jenjang}', [PPDBController::class, 'pilihJenjang'])->name('pilih.jenjang');
 Route::post('/pilih-lembaga', [PPDBController::class, 'pilihLembaga'])->name('pilih.lembaga');
 
-// Pengumuman (Public)
 Route::get('/pengumuman', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('/pengumuman/{id}', [AnnouncementController::class, 'show'])->name('announcements.show');
 
-/*
-|--------------------------------------------------------------------------
-| ADMIN AUTH ROUTES
-|--------------------------------------------------------------------------
-*/
-
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/login', [AdminAuthController::class, 'loginForm'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login']);
-    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
-
-    Route::middleware('admin')->group(function () {
-        Route::get('/edit-profile', [AdminAuthController::class, 'editProfile'])->name('editProfile');
-        Route::post('/update-profile', [AdminAuthController::class, 'updateProfile'])->name('updateProfile');
-    });
-});
+Route::get('/login-pendaftar', [PPDBController::class, 'loginForm'])->name('login.pendaftar');
+Route::post('/login-pendaftar', [PPDBController::class, 'loginPendaftar'])->name('login.pendaftar.store');
+Route::post('/logout-pendaftar', [PPDBController::class, 'logoutPendaftar'])->name('logout.pendaftar');
 
 /*
 |--------------------------------------------------------------------------
 | STUDENT ROUTES
 |--------------------------------------------------------------------------
 */
-
 Route::middleware(['student.session'])->group(function () {
-
-    // Form Data Pribadi
     Route::get('/form-data-pribadi/{id}/{jenjang}', [PPDBController::class, 'formDataPribadi'])
         ->name('form.data.pribadi')
         ->middleware('student.access:id');
 
+    // POST routes - TIDAK PERLU middleware student.access karena tidak ada ID di path
     Route::post('/form-data-pribadi/store', [PPDBController::class, 'storeDataPribadi'])
         ->name('form.data.pribadi.store');
 
-    // Form Orang Tua
     Route::get('/form-ortu/{id}', [PPDBController::class, 'formOrtu'])
         ->name('form.ortu')
         ->middleware('student.access:id');
@@ -64,7 +52,6 @@ Route::middleware(['student.session'])->group(function () {
     Route::post('/form-ortu/store', [PPDBController::class, 'storeOrtu'])
         ->name('form.ortu.store');
 
-    // Form Dokumen
     Route::get('/form-dokumen/{id}', [PPDBController::class, 'formDokumen'])
         ->name('form.dokumen')
         ->middleware('student.access:id');
@@ -72,7 +59,6 @@ Route::middleware(['student.session'])->group(function () {
     Route::post('/form-dokumen/store', [PPDBController::class, 'storeDokumen'])
         ->name('form.dokumen.store');
 
-    // Biodata 
     Route::get('/biodata/{id}', [PPDBController::class, 'biodata'])
         ->name('biodata')
         ->middleware('student.access:id');
@@ -85,7 +71,6 @@ Route::middleware(['student.session'])->group(function () {
         ->name('biodata.update.dokumen')
         ->middleware('student.access:id');
 
-    // Cetak & Download
     Route::get('/cetak/{id}', [PPDBController::class, 'cetak'])
         ->name('cetak')
         ->middleware('student.access:id');
@@ -97,83 +82,92 @@ Route::middleware(['student.session'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN ROUTES 
+| ADMIN AUTH
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'loginForm'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'login']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN BASE (LOGIN WAJIB)
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
-    // Dashboard & Data
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])
-        ->name('dashboard');
-
-    Route::get('/data-siswa', [AdminController::class, 'dataSiswa'])
-        ->name('data_siswa');
-
-    Route::get('/export-csv/{lembaga}', [AdminController::class, 'exportCSV'])
-        ->name('export_csv');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+    Route::get('/edit-profile', [AdminAuthController::class, 'editProfile'])->name('editProfile');
+    Route::post('/update-profile', [AdminAuthController::class, 'updateProfile'])->name('updateProfile');
 
     /*
     |--------------------------------------------------------------------------
-    | ADMIN HOME SETTINGS
+    | DASHBOARD (SUPER ADMIN & ADMIN SEKOLAH)
     |--------------------------------------------------------------------------
     */
-    Route::prefix('home-settings')->name('home_settings.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
-        Route::get('/', [AdminHomeSettingController::class, 'index'])
-            ->name('index');
-
-        // Slider
-        Route::post('/slider', [AdminHomeSettingController::class, 'storeSlider'])
-            ->name('slider.store');
-        Route::delete('/slider/{id}', [AdminHomeSettingController::class, 'deleteSlider'])
-            ->name('slider.destroy');
-
-        // Requirement
-        Route::post('/requirement', [AdminHomeSettingController::class, 'storeRequirement'])
-            ->name('requirement.store');
-        Route::delete('/requirement/{id}', [AdminHomeSettingController::class, 'deleteRequirement'])
-            ->name('requirement.destroy');
-
-        // Flow
-        Route::post('/flow', [AdminHomeSettingController::class, 'storeFlow'])
-            ->name('flow.store');
-        Route::delete('/flow/{id}', [AdminHomeSettingController::class, 'deleteFlow'])
-            ->name('flow.destroy');
-
-        // Toggle Button
-        Route::post('/toggle-register-button', [AdminHomeSettingController::class, 'toggleRegisterButton'])
-            ->name('toggle_register_button');
-
-        // Units
-        Route::post('/units', [AdminHomeSettingController::class, 'storeUnit'])
-            ->name('units.store');
-        Route::post('/units/{id}/update-link', [AdminHomeSettingController::class, 'updateUnitLink'])
-            ->name('units.updateLink');
-        Route::delete('/units/{id}', [AdminHomeSettingController::class, 'destroyUnit'])
-            ->name('units.destroy');
-    });
+    Route::get('/data-siswa', [AdminController::class, 'dataSiswa'])->name('data_siswa');
+    Route::get('/api/student/{id}/detail', [AdminController::class, 'getStudentDetail'])->name('student_detail');
+    Route::get('/export-csv/{lembaga}', [AdminController::class, 'exportCSV'])->name('export_csv');
+    Route::get('/siswa/{id}/print', [AdminController::class, 'adminPrintPdf'])->name('siswa.print');
 
     /*
     |--------------------------------------------------------------------------
-    | ADMIN PENGUMUMAN
+    | SUPER ADMIN ONLY
     |--------------------------------------------------------------------------
     */
-    Route::prefix('pengumuman')->name('announcements.')->group(function () {
+    Route::middleware('admin.role:super_admin')->group(function () {
 
-        Route::get('/', [AnnouncementController::class, 'adminIndex'])
-            ->name('index');
-        Route::get('/create', [AnnouncementController::class, 'create'])
-            ->name('create');
-        Route::post('/', [AnnouncementController::class, 'store'])
-            ->name('store');
-        Route::get('/{id}/edit', [AnnouncementController::class, 'edit'])
-            ->name('edit');
-        Route::put('/{id}', [AnnouncementController::class, 'update'])
-            ->name('update');
-        Route::delete('/{id}', [AnnouncementController::class, 'destroy'])
-            ->name('destroy');
-        Route::patch('/{id}/toggle', [AnnouncementController::class, 'toggleStatus'])
-            ->name('toggle');
+        Route::post('/api/student/delete-from-school', [AdminController::class, 'deleteStudentFromSchool'])
+            ->name('delete_student_from_school');
+
+        Route::get('/siswa/{id}/edit', [AdminController::class, 'adminEditForm'])->name('siswa.edit');
+        Route::put('/siswa/{id}', [AdminController::class, 'adminUpdateStudent'])->name('siswa.update');
+
+        Route::get('/role-management', [AdminAuthController::class, 'manageRoles'])->name('manageRoles');
+        Route::post('/role/{id}/update', [AdminAuthController::class, 'updateRole'])->name('updateRole');
+
+        /*
+        |--------------------------------------------------------------------------
+        | HOME SETTINGS
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('home-settings')->name('home_settings.')->group(function () {
+            Route::get('/', [AdminHomeSettingController::class, 'index'])->name('index');
+            Route::post('/hero', [AdminHomeSettingController::class, 'storeHeroImage'])->name('hero.store');
+            Route::delete('/hero', [AdminHomeSettingController::class, 'deleteHeroImage'])->name('hero.destroy');
+            Route::post('/requirement', [AdminHomeSettingController::class, 'storeRequirement'])->name('requirement.store');
+            Route::delete('/requirement/{id}', [AdminHomeSettingController::class, 'deleteRequirement'])->name('requirement.destroy');
+            Route::patch('/requirements/{id}/update', [AdminHomeSettingController::class, 'updateRequirement'])->name('requirement.update');
+            Route::post('/flow', [AdminHomeSettingController::class, 'storeFlow'])->name('flow.store');
+            Route::delete('/flow/{id}', [AdminHomeSettingController::class, 'deleteFlow'])->name('flow.destroy');
+            Route::patch('/flows/{id}/update', [AdminHomeSettingController::class, 'updateFlow'])->name('flow.update');
+            Route::post('/toggle-register-button', [AdminHomeSettingController::class, 'toggleRegisterButton'])->name('toggle_register_button');
+            Route::post('/units', [AdminHomeSettingController::class, 'storeUnit'])->name('units.store');
+            Route::patch('/units/{id}', [AdminHomeSettingController::class, 'updateUnit'])->name('units.update');
+            Route::post('/units/{id}/update-link', [AdminHomeSettingController::class, 'updateUnitLink'])->name('units.updateLink');
+            Route::delete('/units/{id}', [AdminHomeSettingController::class, 'destroyUnit'])->name('units.destroy');
+            Route::post('/asramas', [AdminHomeSettingController::class, 'storeAsrama'])->name('asramas.store');
+            Route::patch('/asramas/{id}', [AdminHomeSettingController::class, 'updateAsrama'])->name('asramas.update');
+            Route::delete('/asramas/{id}', [AdminHomeSettingController::class, 'destroyAsrama'])->name('asramas.destroy');
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | ANNOUNCEMENTS ADMIN
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('pengumuman')->name('announcements.')->group(function () {
+            Route::get('/', [AnnouncementController::class, 'adminIndex'])->name('index');
+            Route::get('/create', [AnnouncementController::class, 'create'])->name('create');
+            Route::post('/', [AnnouncementController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [AnnouncementController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [AnnouncementController::class, 'update'])->name('update');
+            Route::delete('/{id}', [AnnouncementController::class, 'destroy'])->name('destroy');
+            Route::patch('/{id}/toggle', [AnnouncementController::class, 'toggleStatus'])->name('toggle');
+        });
     });
 });

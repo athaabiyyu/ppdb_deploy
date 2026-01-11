@@ -20,11 +20,6 @@ return new class extends Migration
             $table->string('ktp_ayah')->nullable();
             $table->string('ktp_ibu')->nullable();
             $table->string('surat_aktif')->nullable();
-            
-            // Kolom JSON untuk menyimpan transkrip per semester
-            // Format: {"semester_1": "path/to/file", "semester_2": "path/to/file", ...}
-            $table->json('transkrip_semester')->nullable();
-            
             $table->string('prestasi')->nullable();
             $table->string('kip_pkh')->nullable();
             $table->string('foto_anak')->nullable();

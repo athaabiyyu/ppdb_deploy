@@ -99,7 +99,7 @@
 
         <!-- Foto -->
         <div class="foto">
-            <img src="{{ public_path('storage/' . $student->foto) }}" alt="Foto Siswa">
+            <img src="{{ public_path($student->foto) }}" alt="Foto Siswa">
         </div>
 
         <!-- Data Siswa -->
@@ -119,8 +119,13 @@
         </div>
 
         <div class="info-item">
-            <span>Pilihan Lembaga:</span>
-            <span>{{ implode(', ', $student->selected_schools ?? []) }}</span>
+            <span>Pilihan Prioritas 1:</span>
+            <span>{{ $student->choice?->pilihan_1 ?? '-' }}</span>
+        </div>
+        
+        <div class="info-item">
+            <span>Pilihan Prioritas 2:</span>
+            <span>{{ $student->choice?->pilihan_2 ?? '-' }}</span>
         </div>
 
         <!-- Footer -->
