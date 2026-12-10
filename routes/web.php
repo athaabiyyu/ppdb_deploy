@@ -12,6 +12,7 @@ use App\Http\Controllers\AdminAuthController;
 | PUBLIC ROUTES
 |--------------------------------------------------------------------------
 */
+
 Route::get('/', [PPDBController::class, 'index'])->name('home');
 
 Route::get('/cek-storage', function () {
@@ -127,6 +128,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::post('/api/student/delete-from-school', [AdminController::class, 'deleteStudentFromSchool'])
             ->name('delete_student_from_school');
 
+        Route::post('/api/lembaga/delete-all', [AdminController::class, 'deleteAllFromSchool'])
+            ->name('delete_all_from_school');
+
         Route::get('/role-management', [AdminAuthController::class, 'manageRoles'])->name('manageRoles');
         Route::post('/role/{id}/update', [AdminAuthController::class, 'updateRole'])->name('updateRole');
 
@@ -156,10 +160,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             Route::delete('/asramas/{id}', [AdminHomeSettingController::class, 'destroyAsrama'])->name('asramas.destroy');
             Route::post('/asramas/{id}/update-link', [AdminHomeSettingController::class, 'updateAsramaLink'])->name('asramas.updateLink');
             Route::post('/asramas/{id}/whatsapp', [AdminHomeSettingController::class, 'updateAsramaWhatsapp'])->name('asramas.updateWhatsapp');
-            
         });
-        
-         
+
+
 
         /*
         |--------------------------------------------------------------------------

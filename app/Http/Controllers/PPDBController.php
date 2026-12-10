@@ -2,22 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Student;
-use App\Models\ParentInfo;
-use App\Models\Guardian;
-use App\Models\Document;
-use App\Models\Choice;
 use App\Models\Asrama;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Session;
-use App\Models\RegistrationRequirement;
+use App\Models\Choice;
+use App\Models\Document;
+use App\Models\Guardian;
 use App\Models\HomeSetting;
+use App\Models\ParentInfo;
 use App\Models\RegistrationFlow;
-use Barryvdh\DomPDF\Facade\Pdf;
-use App\Models\SliderImage;
+use App\Models\RegistrationRequirement;
 use App\Models\RegistrationStage;
+use App\Models\SliderImage;
+use App\Models\Student;
 use App\Models\Unit;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\FacadesLog;
 use Illuminate\Support\Str;
 
 class PPDBController extends Controller
@@ -129,7 +131,6 @@ public function pilihLembaga(Request $request)
 
     if ($jenjang !== 'SD') {
         $rules['pilihan_1'] = 'required|string';
-        $rules['pilihan_2'] = 'required|string|different:pilihan_1';
     } else {
         $rules['pilihan_1'] = 'nullable|string';
     }
@@ -137,7 +138,7 @@ public function pilihLembaga(Request $request)
     // Validasi jalur khusus untuk SMA jika memilih MAN
     if ($jenjang === 'SMA') {
         $manOption = "MAN 4 Jombang";
-        if ($request->pilihan_1 === $manOption || $request->pilihan_2 === $manOption) {
+        if ($request->pilihan_1 === $manOption) {
             $rules['jalur'] = 'required|string|in:regular,prestasi';
         } else {
             $rules['jalur'] = 'nullable|string';
@@ -147,9 +148,7 @@ public function pilihLembaga(Request $request)
     $messages = [
         'jenjang.required' => 'Jenjang harus dipilih.',
         'jenjang.in' => 'Jenjang tidak valid.',
-        'pilihan_1.required' => 'Silakan pilih lembaga prioritas 1!',
-        'pilihan_2.required' => 'Silakan pilih lembaga prioritas 2!',
-        'pilihan_2.different' => 'Pilihan prioritas 1 dan 2 harus berbeda!',
+        'pilihan_1.required' => 'Silakan pilih lembaga!',
         'sumber_informasi.required' => 'Silakan pilih sumber informasi!',
         'jalur.required' => 'Silakan pilih jalur pendaftaran!',
         'jalur.in' => 'Jalur yang dipilih tidak valid.'
@@ -203,24 +202,24 @@ public function storeDataPribadi(Request $request)
     // DEBUG: Tangkap semua data yang diterima
     $sessionId = $request->input('id');
     
-    \Log::info('=== START storeDataPribadi ===');
-    \Log::info('Request Input ID:', ['id' => $sessionId]);
-    \Log::info('All Session Data:', Session::all());
-    \Log::info('Request All:', $request->all());
+    Log::info('=== START storeDataPribadi ===');
+    Log::info('Request Input ID:', ['id' => $sessionId]);
+    Log::info('All Session Data:', Session::all());
+    Log::info('Request All:', $request->all());
     
     // CEK SESSION TERLEBIH DAHULU
     if (!Session::has('ppdb_registration')) {
-        \Log::error('❌ GAGAL: ppdb_registration tidak ada di session');
-        \Log::info('Session keys yang ada:', array_keys(Session::all()));
+        Log::error('❌ GAGAL: ppdb_registration tidak ada di session');
+        Log::info('Session keys yang ada:', array_keys(Session::all()));
         return redirect()->route('home')
             ->with('error', 'Session expired - ppdb_registration tidak ada');
     }
 
     $ppdbSession = Session::get('ppdb_registration');
-    \Log::info('ppdb_registration data:', $ppdbSession);
+    Log::info('ppdb_registration data:', $ppdbSession);
     
     if ($ppdbSession['session_id'] !== $sessionId) {
-        \Log::error('❌ GAGAL: Session ID tidak cocok', [
+        Log::error('❌ GAGAL: Session ID tidak cocok', [
             'dari_route' => $sessionId,
             'dari_session' => $ppdbSession['session_id']
         ]);
@@ -228,7 +227,7 @@ public function storeDataPribadi(Request $request)
             ->with('error', 'Session ID tidak valid');
     }
 
-    \Log::info('✅ Session valid, lanjut ke validasi data');
+    Log::info('✅ Session valid, lanjut ke validasi data');
 
     // VALIDASI DATA
     $rules = [
@@ -288,9 +287,9 @@ public function storeDataPribadi(Request $request)
 
     try {
         $req = $request->validate($rules, $messages);
-        \Log::info('✅ Validasi berhasil');
+        Log::info('✅ Validasi berhasil');
     } catch (\Illuminate\Validation\ValidationException $e) {
-        \Log::error('❌ Validasi gagal', $e->errors());
+        Log::error('❌ Validasi gagal', $e->errors());
         return redirect()->back()
             ->withErrors($e->validator)
             ->withInput();
@@ -340,9 +339,9 @@ public function storeDataPribadi(Request $request)
     }
 
     Session::put('ppdb_registration', $ppdb);
-    \Log::info('✅ Data tersimpan di session');
+    Log::info('✅ Data tersimpan di session');
 
-    \Log::info('=== SELESAI - REDIRECT KE FORM ORTU ===');
+    Log::info('=== SELESAI - REDIRECT KE FORM ORTU ===');
     
     return redirect()->route('form.ortu', ['id' => $sessionId]);
 }
@@ -613,7 +612,6 @@ public function storeDataPribadi(Request $request)
                 'alamat_sekolah_asal' => 'nullable|string',
                 'npsn_nsm' => 'nullable|string',
                 'pilihan_1' => 'nullable|string',
-                'pilihan_2' => 'nullable|string|different:pilihan_1',
                 'jalur' => 'nullable|string|in:regular,prestasi',
                 'sumber_informasi' => 'nullable|string',
                 'informasi_lainnya' => 'nullable|string',
@@ -661,7 +659,6 @@ public function storeDataPribadi(Request $request)
             $validated = $request->validate($rules, [
                 'nik.unique' => 'NIK ini sudah digunakan oleh pendaftar lain.',
                 'nik.size' => 'NIK harus 16 karakter.',
-                'pilihan_2.different' => 'Pilihan prioritas 1 dan 2 harus berbeda!',
             ]);
         
             // Update data siswa
@@ -693,14 +690,13 @@ public function storeDataPribadi(Request $request)
             }
         
             // Update pilihan lembaga
-            if (isset($validated['pilihan_1']) || isset($validated['pilihan_2']) || 
+            if (isset($validated['pilihan_1']) || 
                 isset($validated['jalur']) || isset($validated['sumber_informasi'])) {
                 
                 $choice = $student->choice ?? new Choice(['student_id' => $student->id]);
                 
                 $choiceData = array_filter([
                     'pilihan_1' => $validated['pilihan_1'] ?? null,
-                    'pilihan_2' => $validated['pilihan_2'] ?? null,
                     'jalur' => $validated['jalur'] ?? null,
                     'sumber_informasi' => $validated['sumber_informasi'] ?? null,
                     'informasi_lainnya' => $validated['sumber_informasi'] === 'Lainnya' ? ($validated['informasi_lainnya'] ?? null) : null,
