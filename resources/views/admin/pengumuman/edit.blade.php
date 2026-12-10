@@ -1,18 +1,16 @@
 @extends('layouts.app_admin')
 
-@section('title', 'Edit Pengumuman')
+@section('title', "Edit Pengumuman | Yayasan Mamba'ul Ma'arif")
 
 @section('content')
     <div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-8 sm:py-12 px-4 sm:px-6">
         <div class="max-w-4xl mx-auto">
 
             {{-- Header Section --}}
-            <div class="mb-8 sm:mb-12">
-                <div class="flex items-center gap-3 mb-2">
-                    <h1 class="text-2xl sm:text-4xl font-bold text-gray-800">Edit Pengumuman</h1>
-                </div>
-                <p class="text-sm sm:text-base text-gray-600 ml-0">Perbarui informasi pengumuman yang telah dibuat</p>
-            </div>
+            @include('components.header-admin', [
+                'title' => 'Edit Pengumuman',
+                'description' => 'Perbarui informasi pengumuman yang telah dibuat'
+            ])
 
             {{-- Form Card --}}
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
@@ -100,20 +98,20 @@
                     </div>
 
                     {{-- Buttons --}}
-                    <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 sm:gap-4 mt-6">
+                    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 sm:gap-4 mt-8 border-t border-slate-100 pt-6">
+                        
                         <a href="{{ route('admin.announcements.index') }}"
-                            class="w-full sm:w-auto text-center inline-flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white font-bold px-6 sm:px-8 py-3 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-sm sm:text-base">
-                            <svg class="w-4 sm:w-5 h-4 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white font-bold px-6 sm:px-8 py-3 rounded-xl transition-all duration-200 active:scale-95 text-sm sm:text-base">
+                            <svg class="w-4 h-4 sm:w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                             Batal
                         </a>
+                    
                         <button type="submit"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#31694E] hover:bg-[#2a5840] text-white font-bold px-6 sm:px-8 py-3 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-sm sm:text-base">
-                            <svg class="w-4 sm:w-5 h-4 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5 13l4 4L19 7" />
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#31694E] hover:bg-[#25523e] text-white font-bold px-6 sm:px-8 py-3 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 text-sm sm:text-base whitespace-nowrap">
+                            <svg class="w-4 h-4 sm:w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
                             Update Pengumuman
                         </button>

@@ -1,6 +1,6 @@
-@extends('layouts.app_user', ['noNavbar' => true])
+@extends('layouts.app_form')
 
-@section('title', 'Detail Biodata')
+@section('title', "Detail Biodata | Yayasan Mamba'ul Ma'arif")
 
 @push('styles')
     <style>
@@ -83,15 +83,11 @@
         }
 
         .file-input-label-edit {
-            display: flex;
+            min-height: 60px;
+            height: auto;
+            flex-direction: row;
             align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            background: white;
-            border: 2px dashed #d1d5db;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
+            justify-content: flex-start;
         }
 
         .file-input-label-edit:hover {
@@ -113,196 +109,239 @@
         .file-name-edit.placeholder {
             color: #9ca3af;
         }
+
+        @media (max-width: 640px) {
+            .modal-container {
+                padding: 10px;
+            }
+
+            .modal-content {
+                width: 100% !important;
+                margin: 0;
+                border-radius: 1rem;
+            }
+        }
     </style>
 @endpush
 
 @section('content')
-    <!-- ================== NAVBAR ================== -->
-    <div class="sticky top-0 z-50 bg-gradient-to-br from-[#31694E] via-[#2a5840] to-[#1f4230] text-white py-3 md:py-3">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-4">
-                <!-- Logo dan Nama Yayasan -->
-                <div class="flex items-center gap-3 flex-shrink-0">
-                    <img src="{{ asset('assets/logo_yayasan.png') }}" alt="Logo" class="w-16 h-16 md:w-16 md:h-16">
-                    <div>
-                        <span class="text-xl md:text-xl font-bold block">PPDB Online</span>
-                        <span class="text-sm md:text-sm opacity-90">Yayasan Mamba'ul Ma'arif Denanyar Jombang</span>
-                    </div>
-                </div>
-                <!-- Progress Info -->
-                <div class="hidden md:block flex-shrink-0">
-                    <div class="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3 shadow-inner">
-                        <p class="text-sm text-green-100">Langkah 4 dari 4</p>
-                        <p class="text-xl md:text-2xl font-bold">Pendaftaran Berhasil</p>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
+    @include('components.navbar-logout', [
+        'currentStep' => 4,
+        'stepTitle' => 'Pendaftaran Berhasil',
+    ])
 
     <!-- ================== MAIN CONTENT ================== -->
     <div class="max-w-5xl mx-auto px-4 py-8">
         @if (session('success'))
-            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg">
+            <div id="alert-success"
+                class="transition-all duration-500 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg">
                 <p>{{ session('success') }}</p>
             </div>
+
+            <script>
+                setTimeout(function() {
+                    const alert = document.getElementById('alert-success');
+                    if (alert) {
+                        // Tambahkan efek fade out sebelum hilang
+                        alert.style.opacity = '0';
+                        setTimeout(() => alert.remove(), 500); // Hapus dari DOM setelah transisi selesai
+                    }
+                }, 2000); // 2000ms = 2 detik
+            </script>
         @endif
 
         <!-- SECTION CARD -->
-        <div class="section-card bg-white rounded-2xl shadow-lg p-8 mb-6">
+        <div class="section-card bg-white rounded-2xl shadow-lg p-5 md:p-8 mb-6">
             <!-- Heading -->
-            <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-green-100">
-                <!-- ICON + TEXT -->
-                <div class="flex items-center flex-wrap">
-                    <div
-                        class="w-10 h-10 rounded-lg gradient-bg text-white flex items-center justify-center mr-3 shadow-md">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                    </div>
-                    <h2 class="font-bold text-gray-800 text-xl sm:text-2xl md:text-3xl">
-                        Detail Biodata
-                    </h2>
-                </div>
+            <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b-2 border-green-50 gap-4">
+                @include('components.section-header-biodata', [
+                    'title' => 'Detail Biodata',
+                    'subtitle' => 'Periksa kembali data pendaftaran Anda',
+                ])
 
-                <!-- BUTTONS -->
-                <div class="flex items-center gap-3 pb-4">
-                    <!-- EDIT DOKUMEN -->
+                <div class="flex items-center gap-2 md:gap-3">
                     <button onclick="openEditDokumenModal()"
-                        class="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold py-3 px-5 rounded-xl shadow-lg transition flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="flex-1 sm:flex-none bg-emerald-50 hover:bg-emerald-100 text-emerald-700 p-2.5 md:px-5 md:py-3 rounded-xl border border-emerald-200 transition-all flex items-center justify-center gap-2 group"
+                        title="Edit Dokumen">
+                        <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                             </path>
                         </svg>
-                        <span class="hidden md:block">Edit Dokumen</span>
+                        <span class="hidden lg:block font-semibold text-sm">Dokumen</span>
                     </button>
 
-                    <!-- EDIT BIODATA -->
                     <button onclick="openEditModal()"
-                        class="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold py-3 px-5 rounded-xl shadow-lg transition flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white p-2.5 md:px-5 md:py-3 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
+                        title="Edit Biodata">
+                        <svg class="w-5 h-5 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
                             </path>
                         </svg>
-                        <span class="hidden md:block">Edit Biodata</span>
+                        <span class="hidden lg:block font-semibold text-sm">Biodata</span>
                     </button>
 
-                    <!-- CETAK -->
                     <a href="{{ route('cetak', ['id' => $student->id]) }}"
-                        class="bg-orange-100 hover:bg-orange-200 text-orange-700 px-5 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="flex-1 sm:flex-none bg-orange-500 hover:bg-orange-600 text-white p-2.5 md:px-5 md:py-3 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
+                        title="Cetak Kartu">
+                        <svg class="w-5 h-5 transition-transform group-hover:-translate-y-1" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
                             </path>
                         </svg>
-                        <span class="hidden md:block">Cetak</span>
+                        <span class="hidden lg:block font-semibold text-sm">Cetak</span>
                     </a>
                 </div>
             </div>
 
-            <!-- FOTO + DATA UTAMA -->
-            <div class="flex flex-col gap-6 mb-8">
+            <!-- FOTO + DATA UTAMA !-->
+            <div class="flex flex-col gap-8 mb-12">
 
-                <h1 class="text-4xl font-bold text-gray-800 mb-2 text-center">Detail Data Diri</h1>
+                <!-- Judul -->
+                <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-gray-800 text-center">
+                    Detail Data Diri
+                </h1>
 
                 <!-- Foto -->
-                <div class="flex-shrink-0 flex items-center justify-center">
-                    <div class="w-32 h-40 bg-gray-100 rounded-xl overflow-hidden border-4 border-gray-100 shadow-lg">
-                        @if ($student->foto)
-                            <img src="{{ asset('storage/' . $student->foto) }}" class="w-full h-full object-cover">
-                        @else
-                            <div class="w-full h-full flex items-center justify-center bg-gray-100">
-                                <svg class="w-16 h-16 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                                        clip-rule="evenodd" />
-                                </svg>
+                <div class="flex justify-center">
+                    <div class="relative group">
+                        <div
+                            class="w-32 h-32 sm:w-40 sm:h-40 bg-gray-100 rounded-full overflow-hidden transition-all duration-300 hover:scale-105">
+
+                            @if ($student->foto)
+                                <img src="{{ asset($student->foto) }}" alt="Foto Siswa" class="w-full h-full object-cover">
+                            @else
+                                <div class="w-full h-full flex items-center justify-center bg-gray-50 text-gray-300">
+                                    <svg class="w-16 h-16 sm:w-20 sm:h-20" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                            @endif
+
+                        </div>
+
+                        <div class="absolute inset-0 rounded-full border-2 border-[#31694E]/10 scale-110 -z-10"></div>
+                    </div>
+                </div>
+
+                <!-- Nama -->
+                <h6 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 text-center capitalize tracking-tight">
+                    {{ $student->nama }}
+                </h6>
+
+                <!-- Header Section -->
+                <div class="flex items-center gap-3">
+                    @include('components.section-header-biodata', [
+                        'title' => 'Data Utama',
+                        'subtitle' => 'Periksa kembali data utama anda',
+                    ])
+                </div>
+
+                <!-- Card Wrapper -->
+                <div class="bg-[#31694E]/10 p-4 sm:p-6 rounded-xl border border-[#31694E]/30">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <!-- NISN -->
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">NISN</p>
+                            <p class="text-sm sm:text-base font-semibold break-words">
+                                {{ $student->nisn ?? '-' }}
+                            </p>
+                        </div>
+
+                        <!-- Jenis Kelamin -->
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Jenis Kelamin</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize">
+                                {{ $student->jenis_kelamin ?? '-' }}
+                            </p>
+                        </div>
+
+                        <!-- Agama -->
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Agama</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize">
+                                {{ $student->agama ?? '-' }}
+                            </p>
+                        </div>
+
+                        <!-- TTL -->
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Tanggal Lahir</p>
+                            <p class="text-sm sm:text-base font-semibold">
+                                @if ($student->tempat_lahir && $student->tanggal_lahir)
+                                    {{ ucfirst(strtolower($student->tempat_lahir)) }},
+                                    {{ \Carbon\Carbon::parse($student->tanggal_lahir)->format('d F Y') }}
+                                @else
+                                    -
+                                @endif
+                            </p>
+                        </div>
+
+                        <!-- Hobi -->
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Hobi</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize">
+                                {{ $student->hobi ? ucfirst(strtolower($student->hobi)) : '-' }}
+                            </p>
+                        </div>
+
+                        <!-- Cita-cita -->
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Cita-Cita</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize">
+                                {{ $student->cita_cita ? ucfirst(strtolower($student->cita_cita)) : '-' }}
+                            </p>
+                        </div>
+
+                        <!-- Pilihan Lembaga -->
+                        <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                            <p class="text-xs text-gray-500">Pilihan Prioritas 1</p>
+                            <p class="text-sm sm:text-base font-semibold break-words">
+                                {{ $student->choice?->pilihan_1 ?? '-' }}
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                            <p class="text-xs text-gray-500">Pilihan Prioritas 2</p>
+                            <p class="text-sm sm:text-base font-semibold break-words">
+                                {{ $student->choice?->pilihan_2 ?? '-' }}
+                            </p>
+                        </div>
+
+                        <!-- Tampilkan Jalur jika ada (untuk SMA) -->
+                        @if ($student->choice?->jalur)
+                            <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                                <p class="text-xs text-gray-500">Jalur Pendaftaran</p>
+                                <p class="text-sm sm:text-base font-semibold break-words capitalize">
+                                    {{ $student->choice->jalur }}
+                                </p>
                             </div>
                         @endif
+
                     </div>
                 </div>
 
-                <!-- Data Utama -->
-                <div class="flex-1 ">
-                    <h6 class="text-xl font-bold text-gray-800 mb-12 text-center capitalize">{{ $student->nama }}</h6>
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="w-10 h-10 rounded-lg gradient-bg text-white flex items-center justify-center shadow-md">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                        </div>
-
-                        <h3 class="text-xl font-bold text-gray-800">Data Utama</h3>
-                    </div>
-
-                    <div class="bg-[#31694E]/10 p-6 rounded-xl border border-[#31694E]/30 mb-10">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                            <div class="bg-white rounded-xl p-4">
-                                <p class="text-xs text-gray-500">NISN</p>
-                                <p class="text-lg font-semibold">{{ $student->nisn ?? '-' }}</p>
-                            </div>
-
-                            <div class="bg-white rounded-xl p-4">
-                                <p class="text-xs text-gray-500">Jenis Kelamin</p>
-                                <p class="text-lg font-semibold capitalize">{{ $student->jenis_kelamin ?? '-' }}</p>
-                            </div>
-
-                            <div class="bg-white rounded-xl p-4">
-                                <p class="text-xs text-gray-500">Agama</p>
-                                <p class="text-lg font-semibold capitalize">{{ $student->agama ?? '-' }}</p>
-                            </div>
-
-                            <div class="bg-white rounded-xl p-4">
-                                <p class="text-xs text-gray-500">Tanggal Lahir</p>
-                                <p class="text-lg font-semibold">
-                                    @if ($student->tempat_lahir && $student->tanggal_lahir)
-                                        {{ ucfirst(strtolower($student->tempat_lahir)) }},
-                                        {{ \Carbon\Carbon::parse($student->tanggal_lahir)->format('d F Y') }}
-                                    @else
-                                        -
-                                    @endif
-                                </p>
-                            </div>
-
-                            <div class="bg-white rounded-xl p-4">
-                                <p class="text-xs text-gray-500">Hobi</p>
-                                <p class="text-lg font-semibold">{{ ucfirst(strtolower($student->hobi)) ?? '-' }}</p>
-                            </div>
-
-                            <div class="bg-white rounded-xl p-4">
-                                <p class="text-xs text-gray-500">Cita-Cita</p>
-                                <p class="text-lg font-semibold">{{ ucfirst(strtolower($student->cita_cita)) ?? '-' }}</p>
-                            </div>
-
-                            <div class="bg-white rounded-xl p-4 md:col-span-2">
-                                <p class="text-xs text-gray-500">Pilihan Lembaga</p>
-                                <p class="text-lg font-semibold">
-                                    {{ is_array($student->selected_schools) ? implode(', ', $student->selected_schools) : $student->selected_schools ?? '-' }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
+
 
             <!-- DATA DIRI LENGKAP -->
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 rounded-lg gradient-bg text-white flex items-center justify-center shadow-md">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                </div>
-
-                <h3 class="text-xl font-bold text-gray-800">Data Diri Lengkap</h3>
+            <div class="flex items-center gap-3 mb-6">
+                @include('components.section-header-biodata', [
+                    'title' => 'Data Diri Lengkap',
+                    'subtitle' => 'Periksa kembali data diri anda',
+                ])
             </div>
-            <div class="bg-[#31694E]/10 p-6 rounded-xl border border-[#31694E]/30 mb-10">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Card Wrapper -->
+            <div class="bg-[#31694E]/10 p-4 sm:p-6 rounded-xl border border-[#31694E]/30 mb-12">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
                     @php
                         $fields = [
                             'no_kk' => 'Nomor KK',
@@ -319,9 +358,11 @@
                     @endphp
 
                     @foreach ($fields as $key => $label)
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">{{ $label }}</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->$key)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">{{ $label }}</p>
+                            <p class="text-sm sm:text-base font-semibold break-words capitalize">
+                                {{ $student->$key ? ucfirst(strtolower($student->$key)) : '-' }}
+                            </p>
                         </div>
                     @endforeach
 
@@ -330,33 +371,36 @@
 
             <!-- DATA WALI (Jika Tinggal dengan Wali) -->
             @if ($student->tinggal_dengan === 'Wali' && $student->guardian)
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-lg gradient-bg text-white flex items-center justify-center shadow-md">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                    </div>
 
-                    <h3 class="text-xl font-bold text-gray-800">Data Wali</h3>
+                <!-- Header Section -->
+                <div class="flex items-center gap-3 mb-6">
+                    @include('components.section-header-biodata', [
+                        'title' => 'Data Wali',
+                        'subtitle' => 'Periksa kembali data wali',
+                    ])
                 </div>
 
-                <div class="bg-[#31694E]/10 p-6 rounded-xl border border-[#31694E]/30 mb-10">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Card Wrapper -->
+                <div class="bg-[#31694E]/10 p-4 sm:p-6 rounded-xl border border-[#31694E]/30 mb-12">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Nama Lengkap Wali</p>
-                            <p class="font-semibold text-lg capitalize">{{ $student->guardian->nama_wali ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Nama Lengkap Wali</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->guardian->nama_wali ?? '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">NIK Wali</p>
-                            <p class="font-semibold">{{ $student->guardian->nik_wali ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">NIK Wali</p>
+                            <p class="text-sm sm:text-base font-semibold break-words">
+                                {{ $student->guardian->nik_wali ?? '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Tempat, Tanggal Lahir</p>
-                            <p class="font-semibold">
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Tempat, Tanggal Lahir</p>
+                            <p class="text-sm sm:text-base font-semibold break-words">
                                 @if ($student->guardian->tempat_lahir_wali && $student->guardian->tanggal_lahir_wali)
                                     {{ ucfirst(strtolower($student->guardian->tempat_lahir_wali)) }},
                                     {{ \Carbon\Carbon::parse($student->guardian->tanggal_lahir_wali)->format('d F Y') }}
@@ -366,114 +410,144 @@
                             </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Pendidikan Terakhir</p>
-                            <p class="font-semibold">{{ $student->guardian->pendidikan_wali ?? '-' }}</p>
-                        </div>
-
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Pekerjaan</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->guardian->pekerjaan_wali)) ?? '-' }}
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Pendidikan Terakhir</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize">
+                                {{ $student->guardian->pendidikan_wali ?? '-' }}
                             </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Penghasilan per Bulan</p>
-                                    <p class="font-semibold">
-                                        @if ($student->guardian->penghasilan_wali)
-                                            @php
-                                                $income = $student->guardian->penghasilan_wali;
-                                                $numeric = preg_replace('/[^\d]/', '', $income);
-
-                                                if (is_numeric($numeric) && $numeric > 0) {
-                                                    echo 'Rp ' . number_format((float) $numeric, 0, ',', '.');
-                                                } else {
-                                                    echo '-';
-                                                }
-                                            @endphp
-                                        @else
-                                            -
-                                        @endif
-                                    </p>
-                                </div>
-
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">No. HP Wali</p>
-                            <p class="font-semibold">{{ $student->guardian->hp_wali ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Pekerjaan</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->guardian->pekerjaan_wali ? ucfirst(strtolower($student->guardian->pekerjaan_wali)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Alamat Lengkap Wali</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->guardian->alamat)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Penghasilan per Bulan</p>
+                            <p class="text-sm sm:text-base font-semibold break-words">
+                                @if ($student->guardian && $student->guardian->penghasilan_wali)
+                                    @php
+                                        $income = $student->guardian->penghasilan_wali;
+
+                                        if (
+                                            stripos($income, 'juta') !== false ||
+                                            stripos($income, 'ribu') !== false ||
+                                            stripos($income, '-') !== false
+                                        ) {
+                                            echo $income;
+                                        } else {
+                                            $numeric = preg_replace('/[^\d]/', '', $income);
+                                            if (is_numeric($numeric) && $numeric > 0) {
+                                                echo 'Rp ' . number_format((float) $numeric, 0, ',', '.');
+                                            } else {
+                                                echo $income;
+                                            }
+                                        }
+                                    @endphp
+                                @else
+                                    -
+                                @endif
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Desa/Kelurahan</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->guardian->desa)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">No. HP Wali</p>
+                            <p class="text-sm sm:text-base font-semibold break-words">
+                                {{ $student->guardian->hp_wali ?? '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Kecamatan</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->guardian->kecamatan)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                            <p class="text-xs text-gray-500">Alamat Lengkap Wali</p>
+                            <p class="text-sm sm:text-base font-semibold break-words capitalize">
+                                {{ $student->guardian->alamat ? ucfirst(strtolower($student->guardian->alamat)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Kabupaten/Kota</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->guardian->kabupaten)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Desa / Kelurahan</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->guardian->desa ? ucfirst(strtolower($student->guardian->desa)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Provinsi</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->guardian->provinsi)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Kecamatan</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->guardian->kecamatan ? ucfirst(strtolower($student->guardian->kecamatan)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4 md:col-span-2">
-                            <p class="text-xs text-gray-600">Kode Pos</p>
-                            <p class="font-semibold">{{ $student->guardian->kode_pos ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Kabupaten / Kota</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->guardian->kabupaten ? ucfirst(strtolower($student->guardian->kabupaten)) : '-' }}
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Provinsi</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->guardian->provinsi ? ucfirst(strtolower($student->guardian->provinsi)) : '-' }}
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                            <p class="text-xs text-gray-500">Kode Pos</p>
+                            <p class="text-sm sm:text-base font-semibold">
+                                {{ $student->guardian->kode_pos ?? '-' }}
+                            </p>
                         </div>
 
                     </div>
                 </div>
+
             @endif
+
 
             <!-- DATA ORANG TUA -->
             @if ($student->parentInfo)
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-lg gradient-bg text-white flex items-center justify-center shadow-md">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                    </div>
 
-                    <h3 class="text-xl font-bold text-gray-800">
-                        @if ($student->tinggal_dengan === 'Wali')
-                            Data Orang Tua Kandung
-                        @else
-                            Data Orang Tua
-                        @endif
-                    </h3>
+                <!-- Header Section -->
+                <div class="flex items-center gap-3 mb-6">
+                    @include('components.section-header-biodata', [
+                        'title' =>
+                            $student->tinggal_dengan === 'Wali' ? 'Data Orang Tua Kandung' : 'Data Orang Tua',
+                        'subtitle' => 'Periksa kembali data orang tua anda',
+                    ])
                 </div>
 
-                <div class="bg-[#31694E]/10 p-6 rounded-xl border border-[#31694E]/30 mb-10">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Card Wrapper -->
+                <div class="bg-[#31694E]/10 p-4 sm:p-6 rounded-xl border border-[#31694E]/30 mb-12">
+                    <div class="grid grid-cols-1 gap-6">
+
                         <!-- AYAH -->
-                        <div class="col-span-1 md:col-span-2">
-                            <h4 class="font-bold text-lg text-gray-800 mb-4 pb-3 border-b-2 border-[#31694E]/30">Ayah</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Nama Lengkap</p>
-                                    <p class="font-semibold capitalize">{{ $student->parentInfo->nama_ayah ?? '-' }}</p>
+                        <div>
+                            <h4
+                                class="font-bold text-base sm:text-lg text-gray-800 mb-4 pb-2 border-b border-[#31694E]/30">
+                                Ayah
+                            </h4>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Nama Lengkap</p>
+                                    <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                        {{ $student->parentInfo->nama_ayah ?? '-' }}
+                                    </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">NIK</p>
-                                    <p class="font-semibold">{{ $student->parentInfo->nik_ayah ?? '-' }}</p>
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">NIK</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
+                                        {{ $student->parentInfo->nik_ayah ?? '-' }}
+                                    </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Tempat, Tanggal Lahir</p>
-                                    <p class="font-semibold">
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Tempat, Tanggal Lahir</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
                                         @if ($student->parentInfo->tempat_lahir_ayah && $student->parentInfo->tanggal_lahir_ayah)
                                             {{ ucfirst(strtolower($student->parentInfo->tempat_lahir_ayah)) }},
                                             {{ \Carbon\Carbon::parse($student->parentInfo->tanggal_lahir_ayah)->format('d F Y') }}
@@ -483,31 +557,40 @@
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Pendidikan Terakhir</p>
-                                    <p class="font-semibold">{{ $student->parentInfo->pendidikan_ayah ?? '-' }}</p>
-                                </div>
-
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Pekerjaan</p>
-                                    <p class="font-semibold">
-                                        {{ ucfirst(strtolower($student->parentInfo->pekerjaan_ayah)) ?? '-' }}
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Pendidikan Terakhir</p>
+                                    <p class="text-sm sm:text-base font-semibold">
+                                        {{ $student->parentInfo->pendidikan_ayah ?? '-' }}
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Penghasilan per Bulan</p>
-                                    <p class="font-semibold">
-                                        @if ($student->parentInfo && $student->parentInfo->penghasilan_ayah)
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Pekerjaan</p>
+                                    <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                        {{ $student->parentInfo->pekerjaan_ayah ? ucfirst(strtolower($student->parentInfo->pekerjaan_ayah)) : '-' }}
+                                    </p>
+                                </div>
+
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Penghasilan per Bulan</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
+                                        @if ($student->parentInfo->penghasilan_ayah)
                                             @php
                                                 $income = $student->parentInfo->penghasilan_ayah;
-                                                // Hapus semua karakter non-digit
-                                                $numeric = preg_replace('/[^\d]/', '', $income);
 
-                                                if (is_numeric($numeric) && $numeric > 0) {
-                                                    echo 'Rp ' . number_format((float) $numeric, 0, ',', '.');
+                                                if (
+                                                    stripos($income, 'juta') !== false ||
+                                                    stripos($income, 'ribu') !== false ||
+                                                    stripos($income, '-') !== false
+                                                ) {
+                                                    echo $income;
                                                 } else {
-                                                    echo '-';
+                                                    $numeric = preg_replace('/[^\d]/', '', $income);
+                                                    if (is_numeric($numeric) && $numeric > 0) {
+                                                        echo 'Rp ' . number_format((float) $numeric, 0, ',', '.');
+                                                    } else {
+                                                        echo $income;
+                                                    }
                                                 }
                                             @endphp
                                         @else
@@ -516,9 +599,9 @@
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Status</p>
-                                    <p class="font-semibold">
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Status</p>
+                                    <p class="text-sm sm:text-base font-semibold">
                                         @if ($student->parentInfo->status_ayah == 'Hidup')
                                             Masih Hidup
                                         @elseif($student->parentInfo->status_ayah == 'Meninggal')
@@ -529,32 +612,42 @@
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">No. HP</p>
-                                    <p class="font-semibold">{{ $student->parentInfo->hp_ayah ?? '-' }}</p>
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">No. HP</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
+                                        {{ $student->parentInfo->hp_ayah ?? '-' }}
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- IBU -->
-                        <div class="col-span-1 md:col-span-2">
-                            <h4 class="font-bold text-lg text-gray-800 mb-4 pb-3 border-b-2 border-[#31694E]/30">Ibu</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Nama Lengkap</p>
-                                    <p class="font-semibold capitalize">{{ $student->parentInfo->nama_ibu ?? '-' }}</p>
+                        <div>
+                            <h4
+                                class="font-bold text-base sm:text-lg text-gray-800 mb-4 pb-2 border-b border-[#31694E]/30">
+                                Ibu
+                            </h4>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Nama Lengkap</p>
+                                    <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                        {{ $student->parentInfo->nama_ibu ?? '-' }}
+                                    </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">NIK</p>
-                                    <p class="font-semibold">{{ $student->parentInfo->nik_ibu ?? '-' }}</p>
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">NIK</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
+                                        {{ $student->parentInfo->nik_ibu ?? '-' }}
+                                    </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Tempat, Tanggal Lahir</p>
-                                    <p class="font-semibold">
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Tempat, Tanggal Lahir</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
                                         @if ($student->parentInfo->tempat_lahir_ibu && $student->parentInfo->tanggal_lahir_ibu)
-                                            {{ ucfirst(strtolower($student->parentInfo->tempat_lahir_ibu)) ?? '-' }},
+                                            {{ ucfirst(strtolower($student->parentInfo->tempat_lahir_ibu)) }},
                                             {{ \Carbon\Carbon::parse($student->parentInfo->tanggal_lahir_ibu)->format('d F Y') }}
                                         @else
                                             -
@@ -562,31 +655,40 @@
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Pendidikan Terakhir</p>
-                                    <p class="font-semibold">{{ $student->parentInfo->pendidikan_ibu ?? '-' }}</p>
-                                </div>
-
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Pekerjaan</p>
-                                    <p class="font-semibold">
-                                        {{ ucfirst(strtolower($student->parentInfo->pekerjaan_ibu)) ?? '-' }}
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Pendidikan Terakhir</p>
+                                    <p class="text-sm sm:text-base font-semibold">
+                                        {{ $student->parentInfo->pendidikan_ibu ?? '-' }}
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Penghasilan per Bulan</p>
-                                    <p class="font-semibold">
-                                        @if ($student->parentInfo && $student->parentInfo->penghasilan_ibu)
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Pekerjaan</p>
+                                    <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                        {{ $student->parentInfo->pekerjaan_ibu ? ucfirst(strtolower($student->parentInfo->pekerjaan_ibu)) : '-' }}
+                                    </p>
+                                </div>
+
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Penghasilan per Bulan</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
+                                        @if ($student->parentInfo->penghasilan_ibu)
                                             @php
                                                 $income = $student->parentInfo->penghasilan_ibu;
-                                                // Hapus semua karakter non-digit
-                                                $numeric = preg_replace('/[^\d]/', '', $income);
 
-                                                if (is_numeric($numeric) && $numeric > 0) {
-                                                    echo 'Rp ' . number_format((float) $numeric, 0, ',', '.');
+                                                if (
+                                                    stripos($income, 'juta') !== false ||
+                                                    stripos($income, 'ribu') !== false ||
+                                                    stripos($income, '-') !== false
+                                                ) {
+                                                    echo $income;
                                                 } else {
-                                                    echo '-';
+                                                    $numeric = preg_replace('/[^\d]/', '', $income);
+                                                    if (is_numeric($numeric) && $numeric > 0) {
+                                                        echo 'Rp ' . number_format((float) $numeric, 0, ',', '.');
+                                                    } else {
+                                                        echo $income;
+                                                    }
                                                 }
                                             @endphp
                                         @else
@@ -595,9 +697,9 @@
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">Status</p>
-                                    <p class="font-semibold">
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">Status</p>
+                                    <p class="text-sm sm:text-base font-semibold">
                                         @if ($student->parentInfo->status_ibu == 'Hidup')
                                             Masih Hidup
                                         @elseif($student->parentInfo->status_ibu == 'Meninggal')
@@ -608,180 +710,151 @@
                                     </p>
                                 </div>
 
-                                <div class="bg-white rounded-lg p-4">
-                                    <p class="text-xs text-gray-600">No. HP</p>
-                                    <p class="font-semibold">{{ $student->parentInfo->hp_ibu ?? '-' }}</p>
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-xs text-gray-500">No. HP</p>
+                                    <p class="text-sm sm:text-base font-semibold break-words">
+                                        {{ $student->parentInfo->hp_ibu ?? '-' }}
+                                    </p>
                                 </div>
                             </div>
                         </div>
+
                     </div>
                 </div>
 
-                <!-- Alamat Orang Tua -->
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-lg gradient-bg text-white flex items-center justify-center shadow-md">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                    </div>
-
-                    <h3 class="text-xl font-bold text-gray-800">Alamat Orang Tua</h3>
+                <!-- Header Alamat -->
+                <div class="flex items-center gap-3 mb-6">
+                    @include('components.section-header-biodata', [
+                        'title' => 'Data Alamat Orang Tua',
+                        'subtitle' => 'Periksa kembali data alamat orang tua anda',
+                    ])
                 </div>
 
-                <div class="bg-[#31694E]/10 p-6 rounded-xl border border-[#31694E]/30 mb-10">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-white rounded-lg p-4 md:col-span-2">
-                            <p class="text-xs text-gray-600">Alamat Sesuai KK</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->parentInfo->alamat_kk)) ?? '-' }}</p>
+                <!-- Card Wrapper -->
+                <div class="bg-[#31694E]/10 p-4 sm:p-6 rounded-xl border border-[#31694E]/30 mb-12">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                            <p class="text-xs text-gray-500">Alamat Sesuai KK</p>
+                            <p class="text-sm sm:text-base font-semibold break-words capitalize">
+                                {{ $student->parentInfo->alamat_kk ? ucfirst(strtolower($student->parentInfo->alamat_kk)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4 md:col-span-2">
-                            <p class="text-xs text-gray-600">Alamat Domisili Saat Ini</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->parentInfo->alamat)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                            <p class="text-xs text-gray-500">Alamat Domisili Saat Ini</p>
+                            <p class="text-sm sm:text-base font-semibold break-words capitalize">
+                                {{ $student->parentInfo->alamat ? ucfirst(strtolower($student->parentInfo->alamat)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Desa/Kelurahan</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->parentInfo->desa)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Desa / Kelurahan</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->parentInfo->desa ? ucfirst(strtolower($student->parentInfo->desa)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Kecamatan</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->parentInfo->kecamatan)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Kecamatan</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->parentInfo->kecamatan ? ucfirst(strtolower($student->parentInfo->kecamatan)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Kabupaten/Kota</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->parentInfo->kabupaten)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Kabupaten / Kota</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->parentInfo->kabupaten ? ucfirst(strtolower($student->parentInfo->kabupaten)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4">
-                            <p class="text-xs text-gray-600">Provinsi</p>
-                            <p class="font-semibold">{{ ucfirst(strtolower($student->parentInfo->provinsi)) ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-xs text-gray-500">Provinsi</p>
+                            <p class="text-sm sm:text-base font-semibold capitalize break-words">
+                                {{ $student->parentInfo->provinsi ? ucfirst(strtolower($student->parentInfo->provinsi)) : '-' }}
+                            </p>
                         </div>
 
-                        <div class="bg-white rounded-lg p-4 md:col-span-2">
-                            <p class="text-xs text-gray-600">Kode Pos</p>
-                            <p class="font-semibold">{{ $student->parentInfo->kode_pos ?? '-' }}</p>
+                        <div class="bg-white rounded-xl p-4 sm:col-span-2">
+                            <p class="text-xs text-gray-500">Kode Pos</p>
+                            <p class="text-sm sm:text-base font-semibold">
+                                {{ $student->parentInfo->kode_pos ?? '-' }}
+                            </p>
                         </div>
+
                     </div>
                 </div>
+
             @endif
+
 
             <!-- DOCUMENT SECTION -->
             @if ($student->documents)
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-lg gradient-bg text-white flex items-center justify-center shadow-md">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M7 3h8l4 4v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-                        </svg>
-                    </div>
-
-                    <h3 class="text-xl font-bold text-gray-800">Dokumen</h3>
+                <!-- Header Section -->
+                <div class="flex items-center gap-3 mb-6">
+                    @include('components.section-header-biodata', [
+                        'title' => 'Dokumen',
+                        'subtitle' => 'Periksa kembali dokumen anda',
+                    ])
                 </div>
 
-                <div class="bg-[#31694E]/10 p-6 rounded-xl border border-[#31694E]/30 mb-10">
+                <!-- Card Wrapper -->
+                <div class="bg-[#31694E]/10 p-4 sm:p-6 rounded-xl border border-[#31694E]/30 mb-12">
 
-                    <!-- Dokumen Umum -->
-                    <h4 class="font-semibold mb-3">Dokumen Umum</h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- Sub Title -->
+                    <h4 class="font-semibold text-base sm:text-lg text-gray-800 mb-4">
+                        Dokumen Umum
+                    </h4>
+
+                    <!-- Grid Dokumen -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
                         @php
                             $docsUmum = [
                                 'kk' => 'Kartu Keluarga',
                                 'akte' => 'Akte Kelahiran',
                                 'ktp_ayah' => 'KTP Ayah',
                                 'ktp_ibu' => 'KTP Ibu',
-                                'surat_aktif' => 'Surat Aktif',
                                 'prestasi' => 'Sertifikat Prestasi',
-                                'kip_pkh' => 'KIP/PKH',
+                                'kip_pkh' => 'KIP / PKH',
                                 'foto_anak' => 'Foto Anak',
                             ];
                         @endphp
 
                         @foreach ($docsUmum as $key => $label)
-                            <div class="bg-white rounded-xl p-4">
-                                <p class="text-xs text-gray-500 mb-2">{{ $label }}</p>
+                            <div class="bg-white rounded-xl p-4 flex flex-col justify-between gap-3">
+                                <p class="text-xs text-gray-500">
+                                    {{ $label }}
+                                </p>
+
                                 @if ($student->documents->$key)
                                     <button
-                                        onclick="openModal('{{ asset('storage/' . $student->documents->$key) }}', '{{ $label }}')"
-                                        class="text-blue-600 font-semibold hover:text-blue-700 flex items-center gap-2">
+                                        onclick="openModal('{{ asset($student->documents->$key) }}', '{{ $label }}')"
+                                        class="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-blue-600 hover:text-blue-700 transition">
+
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                         </svg>
+
                                         Lihat Dokumen
                                     </button>
                                 @else
-                                    <p class="text-gray-600 text-sm">Tidak ada dokumen</p>
+                                    <p class="text-sm text-gray-500">
+                                        Tidak ada dokumen
+                                    </p>
                                 @endif
                             </div>
                         @endforeach
+
                     </div>
-
-                    <!-- Transkrip Nilai Per Semester (Jika Ada) -->
-                    @if (
-                        $student->documents->transkrip_semester &&
-                            is_array($student->documents->transkrip_semester) &&
-                            count($student->documents->transkrip_semester) > 0)
-                        <h4 class="font-semibold mb-3 mt-6">Transkrip Nilai Per Semester</h4>
-                        <div class="bg-orange-50 border-l-4 border-orange-500 p-4 rounded-lg mb-4">
-                            <div class="flex items-start">
-                                <svg class="w-5 h-5 text-orange-500 mr-2 flex-shrink-0" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <p class="text-sm text-orange-800">
-                                    Total <strong>{{ count($student->documents->transkrip_semester) }}
-                                        semester</strong> transkrip nilai telah diupload
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            @foreach ($student->documents->transkrip_semester as $semesterKey => $path)
-                                @php
-                                    // Extract semester number from key (semester_1, semester_2, etc.)
-                                    $semesterNumber = str_replace('semester_', '', $semesterKey);
-                                @endphp
-                                <div class="bg-white rounded-xl p-4 border border-gray-200">
-                                    <p class="text-xs text-gray-500 mb-2">Semester {{ $semesterNumber }}</p>
-                                    <button
-                                        onclick="openModal('{{ asset('storage/' . $path) }}', 'Transkrip Nilai Semester {{ $semesterNumber }}')"
-                                        class="text-blue-600 font-semibold hover:text-blue-700 flex items-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg>
-                                        Lihat Dokumen
-                                    </button>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="bg-gray-50 border-l-4 border-gray-400 p-4 rounded-lg mt-6">
-                            <div class="flex items-start">
-                                <svg class="w-5 h-5 text-gray-500 mr-2 flex-shrink-0" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <p class="text-sm text-gray-700">
-                                    Tidak ada transkrip nilai yang diupload. (Mungkin jenjang SD atau belum upload)
-                                </p>
-                            </div>
-                        </div>
-                    @endif
                 </div>
+
             @endif
+
 
             <!-- MODAL -->
             <div id="docModal" class="fixed inset-0 hidden items-center justify-center z-50">
@@ -803,31 +876,36 @@
     </div>
 
     <!-- ================== MODAL EDIT ================== -->
-    <div id="editModal" class="fixed inset-0 hidden items-center justify-center z-50 p-4">
+    <div id="editModal" class="fixed inset-0 hidden z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="absolute inset-0 bg-gradient-to-br from-black/60 to-black/40 backdrop-blur-md"
             onclick="closeEditModal()"></div>
 
         <div
-            class="relative bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden animate-slideUp">
+            class="relative bg-white rounded-3xl shadow-2xl
+               w-full max-w-6xl
+               max-h-[90svh]
+               flex flex-col overflow-hidden animate-slideUp">
             <!-- HEADER STICKY -->
-            <div class="sticky top-0 bg-[#31694E] p-6 z-10 shadow-lg">
+            <div class="flex-shrink-0 bg-[#31694E] p-6 shadow-lg">
                 <div class="flex items-center justify-between text-white">
                     <div>
-                        <h3 class="text-2xl font-bold flex items-center gap-3">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                                </path>
+                        <h3 class="text-xl sm:text-2xl font-bold flex items-center gap-3">
+                            <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5
+                                           m-1.414-9.414a2 2 0 112.828 2.828
+                                           L11.828 15H9v-2.828l8.586-8.586" />
                             </svg>
                             Edit Data Biodata
                         </h3>
-                        <p class="text-sm text-green-100 mt-2">Perbarui informasi data siswa dengan mudah</p>
+                        <p class="text-xs sm:text-sm text-green-100 mt-2">
+                            Perbarui informasi data siswa dengan mudah
+                        </p>
                     </div>
-                    <button onclick="closeEditModal()"
-                        class="hover:bg-white/20 p-2 rounded-full transition-all duration-200">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                    <button onclick="closeEditModal()" class="hover:bg-white/20 p-2 rounded-full transition">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12"></path>
+                                d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
@@ -835,11 +913,23 @@
 
             <!-- FORM CONTENT -->
             <form action="{{ route('biodata.update', ['id' => $student->id]) }}" method="POST"
-                class="overflow-y-auto max-h-[calc(90vh-180px)]">
+                class="flex-1 overflow-y-auto overscroll-contain">
                 @csrf
                 @method('PUT')
+                
+                {{-- Tampilkan error validasi --}}
+                @if ($errors->any())
+                    <div class="mx-4 sm:mx-8 mt-4 bg-red-50 border-l-4 border-red-500 p-4 rounded-xl">
+                        <p class="text-red-700 font-semibold text-sm mb-2">Terdapat kesalahan:</p>
+                        <ul class="list-disc list-inside text-red-600 text-sm space-y-1">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-                <div class="p-8 space-y-8">
+                <div class="p-4 sm:p-8 space-y-8">
                     <!-- DATA SISWA -->
                     <div
                         class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-100 shadow-sm">
@@ -1029,6 +1119,140 @@
                                 </label>
                                 <textarea name="alamat_sekolah_asal" rows="3"
                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 hover:border-green-300">{{ $student->alamat_sekolah_asal }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PILIHAN LEMBAGA & JALUR -->
+                    <div
+                        class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl p-6 border-2 border-indigo-100 shadow-sm">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="p-3 bg-indigo-600 rounded-xl">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                                    </path>
+                                </svg>
+                            </div>
+                            <h4 class="text-2xl font-bold text-gray-800">Pilihan Lembaga</h4>
+                        </div>
+
+                        @php
+                            $jenjang = $student->jenjang;
+
+                            // Tentukan opsi lembaga berdasarkan jenjang
+                            $lembagas = [];
+                            if ($jenjang === 'SMP') {
+                                $lembagas = ["SMP Mamba'ul Ma'arif", "MTs Mamba'ul Ma'arif", 'MTsN 4 Jombang'];
+                            } elseif ($jenjang === 'SMA') {
+                                $lembagas = [
+                                    "MA Mu'alimin Mu'alimat Mamba'ul Ma'arif",
+                                    'SMK Bisri Syansuri',
+                                    'MAN 4 Jombang',
+                                ];
+                            } elseif ($jenjang === 'SD') {
+                                $lembagas = ["MI Mamba'ul Ma'arif"];
+                            }
+                        @endphp
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Pilihan Prioritas 1 -->
+                            <div class="group">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                    <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                                    Pilihan Prioritas 1
+                                </label>
+                                <select name="pilihan_1"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-indigo-300">
+                                    <option value="">- Pilih Lembaga -</option>
+                                    @foreach ($lembagas as $lembaga)
+                                        <option value="{{ $lembaga }}"
+                                            {{ ($student->choice?->pilihan_1 ?? '') === $lembaga ? 'selected' : '' }}>
+                                            {{ $lembaga }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Pilihan Prioritas 2 -->
+                            <div class="group">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                    <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                                    Pilihan Prioritas 2
+                                </label>
+                                <select name="pilihan_2"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-indigo-300">
+                                    <option value="">- Pilih Lembaga -</option>
+                                    @foreach ($lembagas as $lembaga)
+                                        <option value="{{ $lembaga }}"
+                                            {{ ($student->choice?->pilihan_2 ?? '') === $lembaga ? 'selected' : '' }}>
+                                            {{ $lembaga }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Jalur (hanya untuk SMA jika memilih MAN) -->
+                            @if ($jenjang === 'SMA')
+                                <div class="group" id="jalurContainerEdit"
+                                    style="display: {{ ($student->choice?->pilihan_1 ?? '') === 'MAN 4 Jombang' || ($student->choice?->pilihan_2 ?? '') === 'MAN 4 Jombang' ? 'block' : 'none' }};">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                        <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                                        Jalur Pendaftaran
+                                    </label>
+                                    <select name="jalur"
+                                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-indigo-300">
+                                        <option value="">- Pilih Jalur -</option>
+                                        <option value="regular"
+                                            {{ ($student->choice?->jalur ?? '') === 'regular' ? 'selected' : '' }}>
+                                            Jalur Regular
+                                        </option>
+                                        <option value="prestasi"
+                                            {{ ($student->choice?->jalur ?? '') === 'prestasi' ? 'selected' : '' }}>
+                                            Jalur Prestasi
+                                        </option>
+                                    </select>
+                                </div>
+                            @endif
+
+                            <!-- Sumber Informasi -->
+                            <div class="group md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                    <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                                    Sumber Informasi
+                                </label>
+                                <select name="sumber_informasi"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-indigo-300"
+                                    id="sumberInformasiEdit">
+                                    <option value="">- Pilih Sumber -</option>
+                                    <option value="Keluarga/Tetangga"
+                                        {{ ($student->choice?->sumber_informasi ?? '') === 'Keluarga/Tetangga' ? 'selected' : '' }}>
+                                        Keluarga / Tetangga
+                                    </option>
+                                    <option value="Alumni"
+                                        {{ ($student->choice?->sumber_informasi ?? '') === 'Alumni' ? 'selected' : '' }}>
+                                        Alumni
+                                    </option>
+                                    <option value="Media Sosial"
+                                        {{ ($student->choice?->sumber_informasi ?? '') === 'Media Sosial' ? 'selected' : '' }}>
+                                        Media Sosial
+                                    </option>
+                                    <option value="Lainnya"
+                                        {{ ($student->choice?->sumber_informasi ?? '') === 'Lainnya' ? 'selected' : '' }}>
+                                        Lainnya
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Informasi Lainnya (hanya muncul jika Lainnya dipilih) -->
+                            <div class="group md:col-span-2" id="informasiLainnyaContainerEdit"
+                                style="display: {{ ($student->choice?->sumber_informasi ?? '') === 'Lainnya' ? 'block' : 'none' }};">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Informasi Lainnya</label>
+                                <input type="text" name="informasi_lainnya"
+                                    value="{{ $student->choice?->informasi_lainnya ?? '' }}"
+                                    placeholder="Tuliskan sumber informasi Anda"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-indigo-300">
                             </div>
                         </div>
                     </div>
@@ -1433,376 +1657,218 @@
                 </div>
 
                 <!-- FOOTER STICKY -->
-                <div class="sticky bottom-0 bg-white border-t-2 border-gray-200 p-6 shadow-2xl">
-                    <div class="flex justify-end gap-4">
+                <div
+                    class="flex-shrink-0 sticky bottom-0 z-20
+                           bg-white border-t border-gray-200
+                           px-4 sm:px-6
+                           py-3 sm:py-4
+                           shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+
+                    <div class="flex justify-end gap-3 sm:gap-4">
+
+                        <!-- BATAL -->
                         <button type="button" onclick="closeEditModal()"
-                            class="px-8 py-3 bg-red-600 text-white font-semibold rounded-xl hover:bg-gray-200 transition-all duration-200 flex items-center gap-2 shadow-md">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="px-4 sm:px-6
+                                   py-2.5 sm:py-3
+                                   bg-red-600 hover:bg-red-700
+                                   text-white
+                                   text-sm sm:text-base
+                                   font-semibold
+                                   rounded-lg sm:rounded-xl
+                                   transition-all
+                                   flex items-center gap-2
+                                   shadow-md">
+
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12"></path>
+                                    d="M6 18L18 6M6 6l12 12" />
                             </svg>
                             Batal
                         </button>
+
+                        <!-- SIMPAN -->
                         <button type="submit"
-                            class="px-8 py-3 bg-[#31694E] text-white font-semibold rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-200 flex items-center gap-2 shadow-lg">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
-                                </path>
+                            class="px-4 sm:px-6
+                                   py-2.5 sm:py-3
+                                   bg-[#31694E] hover:bg-[#2a5a42]
+                                   text-white
+                                   text-sm sm:text-base
+                                   font-semibold
+                                   rounded-lg sm:rounded-xl
+                                   transition-all
+                                   flex items-center gap-2
+                                   shadow-lg">
+
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
                             </svg>
-                            Simpan Perubahan
+                            Simpan
                         </button>
+
                     </div>
                 </div>
+
             </form>
         </div>
     </div>
 
     <!-- MODAL EDIT DOKUMEN -->
-    <!-- MODAL EDIT DOKUMEN - FIXED INPUT FILE -->
-    <div id="editDokumenModal" class="fixed inset-0 hidden items-center justify-center z-50 p-4">
-        <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm" onclick="closeEditDokumenModal()"></div>
-        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
-            <!-- Header -->
-            <div class="flex-shrink-0 bg-[#31694E] p-6 z-10 shadow-lg">
-                <div class="flex items-center justify-between text-white">
-                    <div>
-                        <h3 class="text-2xl font-bold flex items-center gap-3">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                                </path>
-                            </svg>
-                            Edit Dokumen
-                        </h3>
-                        <p class="text-sm text-green-100 mt-2">Upload file baru untuk mengganti dokumen yang ada (Maksimal
-                            1MB per file)</p>
-                    </div>
-                    <button type="button" onclick="closeEditDokumenModal()"
-                        class="hover:bg-white/20 p-2 rounded-full transition-all duration-200 flex-shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12"></path>
+    <div id="editDokumenModal" class="fixed inset-0 hidden z-50 flex items-center justify-center p-3 sm:p-4">
+
+        <!-- BACKDROP -->
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeEditDokumenModal()"></div>
+
+        <!-- MODAL CONTAINER -->
+        <div
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl
+                   max-h-[85svh] sm:max-h-[90svh]
+                   flex flex-col overflow-hidden">
+
+            <!-- HEADER -->
+            <div
+                class="flex-shrink-0 bg-[#31694E]
+                       px-4 sm:px-6 py-3 sm:py-4
+                       flex items-start justify-between text-white">
+
+                <div>
+                    <h3 class="text-lg sm:text-2xl font-bold flex items-center gap-2 sm:gap-3">
+                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5
+                                       m-1.414-9.414a2 2 0 112.828 2.828
+                                       L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
-                    </button>
+                        Edit Dokumen
+                    </h3>
+                    <p class="text-xs sm:text-sm text-green-100 mt-1 sm:mt-2">
+                        Upload file baru untuk mengganti dokumen (maks. 1MB)
+                    </p>
                 </div>
+
+                <button type="button" onclick="closeEditDokumenModal()"
+                    class="p-2 rounded-full hover:bg-white/20 transition">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
 
-            <!-- Form Content -->
-            <form id="editDokumenForm" action="{{ route('biodata.update.dokumen', ['id' => $student->id]) }}" method="POST"
-                enctype="multipart/form-data" class="flex-1 overflow-y-auto p-6">
+            <!-- FORM (SCROLL AREA) -->
+            <form id="editDokumenForm" action="{{ route('biodata.update.dokumen', ['id' => $student->id]) }}"
+                method="POST" enctype="multipart/form-data"
+                class="flex-1 overflow-y-auto overscroll-contain
+                       p-4 sm:p-6 space-y-6">
+
                 @csrf
                 @method('PUT')
 
-                <!-- Info Box -->
-                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg mb-6">
-                    <div class="flex items-start gap-3">
+                <!-- INFO BOX -->
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-xl">
+                    <div class="flex gap-3 text-xs sm:text-sm">
                         <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01
+                                       M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <div>
-                            <h4 class="font-semibold text-blue-900 text-sm mb-1">Informasi Penting:</h4>
-                            <ul class="text-xs text-blue-800 space-y-1 list-disc list-inside">
-                                <li>Ukuran maksimal per file adalah <strong>1MB</strong></li>
-                                <li>Format file: PDF, JPG, atau PNG</li>
-                                <li>Jika file terlalu besar, <a href="https://www.iloveimg.com/compress-image"
-                                        target="_blank" class="font-semibold underline hover:text-blue-900">compress di
-                                        sini</a></li>
-                                <li>Hanya upload file yang ingin Anda ganti (file lain akan tetap sama)</li>
-                            </ul>
-                        </div>
+                        <ul class="space-y-1 text-blue-800 list-disc list-inside">
+                            <li>Maksimal ukuran file <strong>1MB</strong></li>
+                            <li>Format: PDF, JPG, PNG</li>
+                            <li>Upload hanya file yang ingin diganti</li>
+                            <li>
+                                File besar?
+                                <a href="https://www.iloveimg.com/compress-image" target="_blank"
+                                    class="underline font-semibold">
+                                    Compress di sini
+                                </a>
+                            </li>
+                        </ul>
                     </div>
                 </div>
 
                 <!-- DOKUMEN UMUM -->
-                <div class="mb-8">
-                    <h4 class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">Dokumen Umum</h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="text-lg sm:text-xl font-bold text-gray-800 mb-4 pb-2 border-b border-green-200">
+                        Dokumen Umum
+                    </h4>
 
-                        <!-- Kartu Keluarga -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Kartu Keluarga (KK)
-                                @if ($student->documents && $student->documents->kk)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
-                                @endif
-                            </label>
-                            <input type="file" name="kk" id="edit_kk" accept=".pdf,.jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_kk" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file PDF, JPG, atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->kk)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->kk) }}', 'Kartu Keluarga')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                        <!-- Akta Kelahiran -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Akta Kelahiran
-                                @if ($student->documents && $student->documents->akte)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
-                                @endif
-                            </label>
-                            <input type="file" name="akte" id="edit_akte" accept=".pdf,.jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_akte" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file PDF, JPG, atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->akte)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->akte) }}', 'Akta Kelahiran')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
+                        @php
+                            $docs = [
+                                'kk' => 'Kartu Keluarga',
+                                'akte' => 'Akta Kelahiran',
+                                'ktp_ayah' => 'KTP Ayah',
+                                'ktp_ibu' => 'KTP Ibu',
+                                'foto_anak' => 'Foto Anak (3x4)',
+                                'prestasi' => 'Sertifikat Prestasi',
+                                'kip_pkh' => 'Kartu KIP / PKH',
+                            ];
+                        @endphp
 
-                        <!-- KTP Ayah -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                KTP Ayah
-                                @if ($student->documents && $student->documents->ktp_ayah)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
-                                @endif
-                            </label>
-                            <input type="file" name="ktp_ayah" id="edit_ktp_ayah" accept=".pdf,.jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_ktp_ayah" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file PDF, JPG, atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->ktp_ayah)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->ktp_ayah) }}', 'KTP Ayah')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
+                        @foreach ($docs as $key => $label)
+                            <div class="bg-gray-50 border rounded-xl p-4">
+                                <label class="text-sm font-medium text-gray-700 flex justify-between mb-2">
+                                    {{ $label }}
+                                    @if ($student->documents && $student->documents->$key)
+                                        <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
+                                    @endif
+                                </label>
 
-                        <!-- KTP Ibu -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                KTP Ibu
-                                @if ($student->documents && $student->documents->ktp_ibu)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
-                                @endif
-                            </label>
-                            <input type="file" name="ktp_ibu" id="edit_ktp_ibu" accept=".pdf,.jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_ktp_ibu" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file PDF, JPG, atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->ktp_ibu)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->ktp_ibu) }}', 'KTP Ibu')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
+                                <input type="file" name="{{ $key }}" id="edit_{{ $key }}"
+                                    class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="validateEditFile(this)">
 
-                        <!-- Surat Aktif Sekolah -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Surat Keterangan Aktif Sekolah
-                                @if ($student->documents && $student->documents->surat_aktif)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
-                                @endif
-                            </label>
-                            <input type="file" name="surat_aktif" id="edit_surat_aktif" accept=".pdf,.jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_surat_aktif" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file PDF, JPG, atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->surat_aktif)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->surat_aktif) }}', 'Surat Keterangan Aktif')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
+                                <label for="edit_{{ $key }}"
+                                    class="flex items-center gap-2 px-4 py-3 border-2 border-dashed
+                                           rounded-lg cursor-pointer hover:border-[#31694E]
+                                           transition text-sm text-gray-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6
+                                                   L16 6a5 5 0 011 9.9M15 13l-3-3
+                                                   m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                    <span class="file-name-edit">Pilih file</span>
+                                </label>
 
-                        <!-- Foto Anak -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Foto Anak (3x4)
-                                @if ($student->documents && $student->documents->foto_anak)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
+                                @if ($student->documents && $student->documents->$key)
+                                    <button type="button"
+                                        onclick="viewDocument('{{ asset($student->documents->$key) }}', '{{ $label }}')"
+                                        class="mt-2 text-xs text-blue-600 hover:underline font-medium">
+                                        Lihat dokumen saat ini
+                                    </button>
                                 @endif
-                            </label>
-                            <input type="file" name="foto_anak" id="edit_foto_anak" accept=".jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_foto_anak" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file JPG atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->foto_anak)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->foto_anak) }}', 'Foto Anak')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
-
-                        <!-- Prestasi (Opsional) -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Sertifikat Prestasi (Opsional)
-                                @if ($student->documents && $student->documents->prestasi)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
-                                @endif
-                            </label>
-                            <input type="file" name="prestasi" id="edit_prestasi" accept=".pdf,.jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_prestasi" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file PDF, JPG, atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->prestasi)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->prestasi) }}', 'Sertifikat Prestasi')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
-
-                        <!-- KIP/PKH (Opsional) -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Kartu KIP/PKH (Opsional)
-                                @if ($student->documents && $student->documents->kip_pkh)
-                                    <span class="text-green-600 text-xs font-semibold">✓ Sudah ada</span>
-                                @endif
-                            </label>
-                            <input type="file" name="kip_pkh" id="edit_kip_pkh" accept=".pdf,.jpg,.jpeg,.png"
-                                onchange="validateEditFile(this)" class="hidden">
-                            <label for="edit_kip_pkh" class="file-input-label-edit cursor-pointer">
-                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <span class="file-name-edit text-gray-500">Pilih file PDF, JPG, atau PNG</span>
-                            </label>
-                            @if ($student->documents && $student->documents->kip_pkh)
-                                <button type="button"
-                                    onclick="viewDocument('{{ Storage::url($student->documents->kip_pkh) }}', 'Kartu KIP/PKH')"
-                                    class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️ Lihat
-                                    dokumen saat ini</button>
-                            @endif
-                        </div>
+                            </div>
+                        @endforeach
 
                     </div>
                 </div>
-
-                <!-- TRANSKRIP NILAI (Untuk SMP & SMA) -->
-                @if ($student->jenjang === 'SMP' || $student->jenjang === 'SMA')
-                    <div class="mb-8">
-                        <h4 class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-blue-200">
-                            Transkrip Nilai Semester
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            @php
-                                $maxSemester = $student->jenjang === 'SMP' ? 11 : 5;
-                                $transkripData = $student->documents->transkrip_semester ?? [];
-                            @endphp
-
-                            @for ($i = 1; $i <= $maxSemester; $i++)
-                                <div
-                                    class="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-lg border border-blue-100">
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">
-                                        Semester {{ $i }}
-                                        @if (isset($transkripData["semester_{$i}"]))
-                                            <span class="text-green-600 text-xs font-semibold">✓ Ada</span>
-                                        @endif
-                                    </label>
-                                    <input type="file" name="transkrip_semester_{{ $i }}"
-                                        id="edit_transkrip_{{ $i }}" accept=".pdf,.jpg,.jpeg,.png"
-                                        onchange="validateEditFile(this)" class="hidden">
-                                    <label for="edit_transkrip_{{ $i }}"
-                                        class="file-input-label-edit !text-sm cursor-pointer">
-                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                            </path>
-                                        </svg>
-                                        <span class="file-name-edit text-gray-500 text-xs">Pilih file</span>
-                                    </label>
-                                    @if (isset($transkripData["semester_{$i}"]))
-                                        <button type="button"
-                                            onclick="viewDocument('{{ Storage::url($transkripData["semester_{$i}"]) }}', 'Transkrip Semester {{ $i }}')"
-                                            class="text-xs text-blue-600 hover:underline mt-2 inline-block font-medium">👁️
-                                            Lihat</button>
-                                    @endif
-                                </div>
-                            @endfor
-                        </div>
-                    </div>
-                @endif
             </form>
 
-            <!-- Footer Buttons -->
-            <div class="flex-shrink-0 bg-white border-t border-gray-200 p-6 flex justify-end gap-4">
+            <!-- FOOTER -->
+            <div
+                class="flex-shrink-0 border-t bg-white
+                       px-4 sm:px-6 py-3 sm:py-4
+                       flex justify-end gap-3">
+
                 <button type="button" onclick="closeEditDokumenModal()"
-                    class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors">
+                    class="px-4 sm:px-6 py-2.5 bg-red-600 hover:bg-red-700
+                           text-white rounded-lg text-sm font-medium transition">
                     Batal
                 </button>
+
                 <button type="button" onclick="document.getElementById('editDokumenForm').submit()"
-                    class="px-6 py-3 bg-[#31694E] hover:bg-[#2a5a42] text-white rounded-lg font-medium transition-colors flex items-center gap-2">
+                    class="px-4 sm:px-6 py-2.5 bg-[#31694E] hover:bg-[#2a5a42]
+                           text-white rounded-lg text-sm font-medium
+                           flex items-center gap-2 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
-                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    Simpan Perubahan
+                    Simpan
                 </button>
             </div>
         </div>
     </div>
+
+
 
     <!-- MODAL PREVIEW DOKUMEN -->
     <div id="documentPreviewModal" class="fixed inset-0 hidden items-center justify-center z-[60]">
@@ -1813,8 +1879,7 @@
                 <h3 id="documentTitle" class="text-xl font-bold text-gray-800"></h3>
                 <button onclick="closeDocumentPreview()" class="text-gray-500 hover:text-gray-800">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                         </path>
                     </svg>
                 </button>
@@ -1834,6 +1899,50 @@
 
 @push('scripts')
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pilihan1Select = document.querySelector('select[name="pilihan_1"]');
+            const pilihan2Select = document.querySelector('select[name="pilihan_2"]');
+            const jalurContainer = document.getElementById('jalurContainerEdit');
+            const sumberSelect = document.getElementById('sumberInformasiEdit');
+            const informasiContainer = document.getElementById('informasiLainnyaContainerEdit');
+
+            function toggleJalur() {
+                if (jalurContainer) {
+                    const pilihan1 = pilihan1Select.value;
+                    const pilihan2 = pilihan2Select.value;
+                    const manOption = "MAN 4 Jombang";
+
+                    if (pilihan1 === manOption || pilihan2 === manOption) {
+                        jalurContainer.style.display = 'block';
+                    } else {
+                        jalurContainer.style.display = 'none';
+                    }
+                }
+            }
+
+            if (pilihan1Select) {
+                pilihan1Select.addEventListener('change', toggleJalur);
+            }
+            if (pilihan2Select) {
+                pilihan2Select.addEventListener('change', toggleJalur);
+            }
+
+            if (sumberSelect) {
+                sumberSelect.addEventListener('change', function() {
+                    if (this.value === 'Lainnya') {
+                        informasiContainer.style.display = 'block';
+                    } else {
+                        informasiContainer.style.display = 'none';
+                    }
+                });
+            }
+        });
+        
+        // Auto buka modal edit jika ada error validasi
+@if ($errors->any())
+    openEditModal();
+@endif
+
         function closeEditModal() {
             document.getElementById('editModal').classList.add('hidden');
             document.getElementById('editModal').classList.remove('flex');
