@@ -45,17 +45,19 @@
                 </p>
             </div>
             <div class="bg-white rounded-lg shadow-sm p-3">
-                <p class="text-xs text-gray-500">Pilihan Prioritas 1</p>
+                                <p class="text-xs text-gray-500">{{ !empty($student->choice?->pilihan_2) ? 'Pilihan Prioritas 1' : 'Pilihan Lembaga' }}</p>
                 <p class="font-semibold text-sm sm:text-base break-words">
                     {{ $student->choice?->pilihan_1 ?? '-' }}
                 </p>
             </div>
-            <div class="bg-white rounded-lg shadow-sm p-3">
-                <p class="text-xs text-gray-500">Pilihan Prioritas 2</p>
-                <p class="font-semibold text-sm sm:text-base break-words">
-                    {{ $student->choice?->pilihan_2 ?? '-' }}
-                </p>
-            </div>
+                        @if (!empty($student->choice?->pilihan_2))
+                <div class="bg-white rounded-lg shadow-sm p-3">
+                    <p class="text-xs text-gray-500">Pilihan Prioritas 2</p>
+                    <p class="font-semibold text-sm sm:text-base break-words">
+                        {{ $student->choice->pilihan_2 }}
+                    </p>
+                </div>
+            @endif
             <!-- Tampilkan Jalur jika ada (untuk MAN) -->
             @if (($student->choice?->pilihan_1 ?? '') === 'MAN 4 Jombang' || ($student->choice?->pilihan_2 ?? '') === 'MAN 4 Jombang')
                 @if ($student->choice?->jalur)

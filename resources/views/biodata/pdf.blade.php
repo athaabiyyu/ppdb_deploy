@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <title>Bukti Pendaftaran PDF</title>
@@ -8,12 +9,14 @@
         * {
             box-sizing: border-box;
         }
+
         body {
             font-family: Arial, sans-serif;
             background: #f3f4f6;
             /* bg-gray-100 */
             padding: 30px;
         }
+
         /* ====== CONTAINER ====== */
         .card {
             max-width: 600px;
@@ -29,6 +32,7 @@
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
             /* shadow-xl */
         }
+
         /* ====== TITLE ====== */
         h1 {
             text-align: center;
@@ -38,17 +42,20 @@
             margin-bottom: 4px;
             color: #31694E;
         }
+
         p.subtitle {
             text-align: center;
             font-weight: 600;
             margin-bottom: 20px;
             color: #31694E;
         }
+
         /* ====== FOTO SISWA ====== */
         .foto {
             text-align: center;
             margin-bottom: 25px;
         }
+
         .foto img {
             width: 130px;
             /* mirip w-32 */
@@ -58,6 +65,7 @@
             border: 2px solid #ccc;
             border-radius: 12px;
         }
+
         /* ====== INFO BOX ====== */
         .info-item {
             display: flex;
@@ -69,11 +77,13 @@
             margin-bottom: 8px;
             font-weight: 600;
         }
+
         /* ====== INFO BOX DENGAN BORDER KIRI (untuk jalur) ====== */
         .info-item.highlight {
             border-left: 4px solid #31694E;
             padding-left: 14px;
         }
+
         /* ====== FOOTER ====== */
         .footer {
             text-align: center;
@@ -83,6 +93,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="card">
         <h1>Bukti Pendaftaran</h1>
@@ -105,17 +116,21 @@
             <span>{{ $student->jenjang }}</span>
         </div>
         <div class="info-item">
-            <span>Pilihan Prioritas 1:</span>
+            <span>{{ !empty($student->choice?->pilihan_2) ? 'Pilihan Prioritas 1:' : 'Pilihan Lembaga:' }}</span>
             <span>{{ $student->choice?->pilihan_1 ?? '-' }}</span>
         </div>
-        
-        <div class="info-item">
-            <span>Pilihan Prioritas 2:</span>
-            <span>{{ $student->choice?->pilihan_2 ?? '-' }}</span>
-        </div>
-        
+
+        @if (!empty($student->choice?->pilihan_2))
+            <div class="info-item">
+                <span>Pilihan Prioritas 2:</span>
+                <span>{{ $student->choice->pilihan_2 }}</span>
+            </div>
+        @endif
+
         <!-- Tampilkan Jalur jika ada (untuk MAN) -->
-        @if (($student->choice?->pilihan_1 ?? '') === 'MAN 4 Jombang' || ($student->choice?->pilihan_2 ?? '') === 'MAN 4 Jombang')
+        @if (
+            ($student->choice?->pilihan_1 ?? '') === 'MAN 4 Jombang' ||
+                ($student->choice?->pilihan_2 ?? '') === 'MAN 4 Jombang')
             @if ($student->choice?->jalur)
                 <div class="info-item highlight">
                     <span>Jalur Pendaftaran:</span>
@@ -131,11 +146,12 @@
                 </div>
             @endif
         @endif
-        
+
         <!-- Footer -->
         <div class="footer">
             © Sistem PPDB Online - Simpan bukti ini untuk keperluan administrasi
         </div>
     </div>
 </body>
+
 </html>
